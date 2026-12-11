@@ -2,8 +2,8 @@
 # requires-python = ">=3.15"
 # dependencies = [
 #   "httpx2==2.16.0",
-#   "orjson==3.13.0",
 #   "packaging==26.3",
+#   "pydantic-core==2.50.5",
 # ]
 # ///
 """Pin ryl-action to each new ryl release, committing and tagging it to match."""
@@ -16,8 +16,8 @@ from types import MappingProxyType
 from typing import Final
 
 import httpx2
-import orjson
 from packaging.version import InvalidVersion, Version
+from pydantic_core import from_json
 
 
 _RELEASES_URL: Final = "https://api.github.com/repos/owenlamont/ryl/releases"
@@ -85,7 +85,7 @@ def _published_versions() -> list[Version]:
     response.raise_for_status()
     return sorted(
         Version(release["tag_name"].removeprefix("v"))
-        for release in orjson.loads(response.content)
+        for release in from_json(response.content)
         if not release["draft"]
         and not release["prerelease"]
         and any(asset["name"] == "SHA256SUMS" for asset in release["assets"])
