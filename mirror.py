@@ -85,7 +85,7 @@ def _published_versions() -> list[Version]:
     response.raise_for_status()
     return sorted(
         Version(release["tag_name"].removeprefix("v"))
-        for release in from_json(response.content, allow_inf_nan=False)
+        for release in from_json(response.content)
         if not release["draft"]
         and not release["prerelease"]
         and any(asset["name"] == "SHA256SUMS" for asset in release["assets"])
